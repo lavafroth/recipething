@@ -1,7 +1,11 @@
 [package]
-name = "paralily"
+name = "recipething"
 version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+eframe = "0.33.3"
+egui_extras = { version = "0.33.3", features = ["file", "gif", "image", "webp"] }
+env_logger = "0.11.9"
 markdown = "1.0.0"
+rfd = { version = "0.17.2", features = ["pollster", "wayland", "xdg-portal"] }

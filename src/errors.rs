@@ -1,7 +1,7 @@
 use std::fmt::Display;
 
 #[derive(Debug)]
-pub(crate) enum ParalilyError {
+pub(crate) enum Error {
     AstParsing,
     MissingDocumentRoot,
     MissingNameHeading,
@@ -10,19 +10,19 @@ pub(crate) enum ParalilyError {
     MissingListAfterIngredient,
 }
 
-impl std::error::Error for ParalilyError {}
+impl std::error::Error for Error {}
 
-impl Display for ParalilyError {
+impl Display for Error {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         let message = match self {
-            ParalilyError::AstParsing => "failed to parse input markdown file",
-            ParalilyError::MissingDocumentRoot => "the markdown document has no root",
-            ParalilyError::MissingNameHeading => "the document has no heading for the recipe name",
-            ParalilyError::NameHeadingEmpty => "the heading for the recipe name is empty",
-            ParalilyError::MissingIngredientName => {
+            Error::AstParsing => "failed to parse input markdown file",
+            Error::MissingDocumentRoot => "the markdown document has no root",
+            Error::MissingNameHeading => "the document has no heading for the recipe name",
+            Error::NameHeadingEmpty => "the heading for the recipe name is empty",
+            Error::MissingIngredientName => {
                 "expected an ingredient sub-heading after heading or steps"
             }
-            ParalilyError::MissingListAfterIngredient => {
+            Error::MissingListAfterIngredient => {
                 "expected a list of steps to cook an ingredient after its name"
             }
         };

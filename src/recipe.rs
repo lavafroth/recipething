@@ -16,12 +16,12 @@ pub struct Recipe {
 }
 
 #[derive(Debug, Clone)]
-pub struct Steps(Vec<String>);
+pub struct Steps(pub Vec<String>);
 
 #[derive(Debug)]
 pub struct RecipeWithMatrix {
-    recipe: Recipe,
-    pub matrix: Vec<Vec<usize>>,
+    pub(crate) recipe: Recipe,
+    matrix: Vec<Vec<usize>>,
     // pub dependencies: Vec<usize>,
 }
 
@@ -53,17 +53,11 @@ impl Recipe {
     }
 }
 
-#[derive(Debug)]
-pub struct Ingredient {
-    name: String,
-    steps: Steps,
-}
-
 impl RecipeWithMatrix {
     pub fn len(&self) -> usize {
         self.matrix.len()
     }
-    pub fn up_next(&self, completed: &[usize]) -> Vec<Ingredient> {
+    pub fn up_next(&self, completed: &[usize]) -> Vec<usize> {
         let mut ingredients = vec![];
         for (ix, row) in self.matrix.iter().enumerate() {
             let mut dot_product = 0;
@@ -72,12 +66,8 @@ impl RecipeWithMatrix {
             }
 
             if self.matrix[ix][ix] == dot_product && completed[ix] != 1 {
-                // if self.dependencies[ix] == dot_product {
                 // TODO: use lifetimes later
-                ingredients.push(Ingredient {
-                    name: self.recipe.ingredients[ix].clone(),
-                    steps: self.recipe.ingredient_steps[ix].clone(),
-                })
+                ingredients.push(ix)
             }
         }
 
@@ -85,7 +75,7 @@ impl RecipeWithMatrix {
     }
 }
 
-pub(crate) fn from_markdown_ast_root(root: &Root) -> Result<Recipe, errors::ParalilyError> {
+pub(crate) fn from_markdown_ast_root(root: &Root) -> Result<Recipe, errors::Error> {
     let mut children = root.children.iter();
     let Some(Node::Heading(Heading {
         children: recipe_name_heading,
@@ -93,13 +83,13 @@ pub(crate) fn from_markdown_ast_root(root: &Root) -> Result<Recipe, errors::Para
         ..
     })) = children.next()
     else {
-        return Err(errors::ParalilyError::MissingNameHeading);
+        return Err(errors::Error::MissingNameHeading);
     };
     let Some(Node::Text(Text {
         value: recipe_name, ..
     })) = recipe_name_heading.first()
     else {
-        return Err(errors::ParalilyError::NameHeadingEmpty);
+        return Err(errors::Error::NameHeadingEmpty);
     };
 
     let mut ingredients = vec![];
@@ -111,7 +101,7 @@ pub(crate) fn from_markdown_ast_root(root: &Root) -> Result<Recipe, errors::Para
             ..
         }) = child
         else {
-            return Err(errors::ParalilyError::MissingIngredientName);
+            return Err(errors::Error::MissingIngredientName);
         };
 
         let Some(Node::Text(Text {
@@ -119,7 +109,7 @@ pub(crate) fn from_markdown_ast_root(root: &Root) -> Result<Recipe, errors::Para
             ..
         })) = ingredient_name_heading.first()
         else {
-            return Err(errors::ParalilyError::MissingIngredientName);
+            return Err(errors::Error::MissingIngredientName);
         };
         ingredients.push(ingredient_name.to_owned());
 
@@ -128,7 +118,7 @@ pub(crate) fn from_markdown_ast_root(root: &Root) -> Result<Recipe, errors::Para
             ..
         })) = children.next()
         else {
-            return Err(errors::ParalilyError::MissingListAfterIngredient);
+            return Err(errors::Error::MissingListAfterIngredient);
         };
 
         let mut steps = Steps(vec![]);
@@ -170,7 +160,7 @@ pub(crate) fn from_markdown_ast_root(root: &Root) -> Result<Recipe, errors::Para
 
     Ok(Recipe {
         name: recipe_name.clone(),
-        ingredients: ingredients,
+        ingredients,
         ingredient_steps,
     })
 }
