@@ -96,14 +96,12 @@ impl RecipeEngine {
                 ui.add_space(10.0);
 
                 ui.horizontal(|ui| {
-                    if ui.button("Undo").clicked() {
-                        if let Some(ix) = self.undo_stack.pop() {
-                            self.completed[ix] = 0;
-                        }
+                    if ui.button("Undo").clicked()
+                        && let Some(ix) = self.undo_stack.pop()
+                    {
+                        self.completed[ix] = 0;
                     }
-                    if ui.button("Close").clicked() {
-                        close_recipe = true;
-                    }
+                    close_recipe |= ui.button("Close").clicked();
                 });
                 ui.add_space(4.0);
                 for ix in up_next {

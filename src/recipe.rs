@@ -143,12 +143,8 @@ pub(crate) fn from_markdown_ast_root(root: &Root) -> Result<Recipe, errors::Erro
             let mut step = String::new();
             for fragment in paragraph {
                 match fragment {
-                    Node::Text(Text { value, .. }) => {
-                        step.push_str(value);
-                    }
-                    Node::Break(_) => {
-                        step.push_str(" ");
-                    }
+                    Node::Text(Text { value, .. }) => step.push_str(value),
+                    Node::Break(_) => step.push(' '),
                     _ => {}
                 }
             }
